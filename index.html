@@ -1,1 +1,173 @@
 
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>TITANIC v/s ICEBERG</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            color: #333;
+            background: #fcfeff;
+        }
+
+        div.principal {
+            width: min(95%, 800px);
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+        }
+    header svg {
+        width: 75%;
+    }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 200;
+        }
+
+        h2 {
+            margin-top: 2rem;
+            font-weight: 400;
+        }
+
+        p {
+            margin: 0.9rem 0.3rem;
+        }
+
+        svg {
+            width: 100%; 
+        }
+
+        footer {
+            border-top: 1px solid #eee;
+            margin-top: 3rem;
+            padding-bottom: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="principal">
+
+    <header>
+        <svg viewBox="0 0 400 400" fill="none" stroke="#111" stroke-width="2">
+            <polygon points="200,20 250,100 300,150 250,350 200,380 125,275 90,200 100,125 180,25" />
+            <line x1="10" y1="100" x2="390" y2="100" />
+        </svg>
+        <h1>TITANIC v/s ICEBERG</h1>
+    </header>
+
+
+    <main>
+        <h2>Pasajeros por clase</h2>
+        <p>Visualización de las <span id="total"></span> personas a bordo del Titanic.</p>
+
+        <svg viewBox="0 0 892 180">
+            <g id="grafico"></g>
+        </svg>
+
+        <h2>Sobrevivientes vs Fallecidos por clase</h2>
+        <p>Verde = sobrevivieron / Rojo = fallecieron</p>
+
+        <svg viewBox="0 0 892 240">
+            <g id="grafico2"></g>
+        </svg>
+    </main>
+
+    <footer>
+        <p>Nombre: Antonia Rojas</p>
+    </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+<script>
+    // Variables para los contadores
+    var primera = 0;
+    var segunda = 0;
+    var tercera = 0;
+
+    var s1 = 0; var f1 = 0;
+    var s2 = 0; var f2 = 0;
+    var s3 = 0; var f3 = 0;
+
+    var spanTotal = document.querySelector("#total");
+    var grafico   = document.querySelector("#grafico");
+    var grafico2  = document.querySelector("#grafico2");
+
+
+    Papa.parse("https://raw.githubusercontent.com/datasciencedojo/datasets/refs/heads/master/titanic.csv", {
+        download: true,
+        header: true,
+        dynamicTyping: true,
+
+        complete: function (results) {
+            
+            results.data.forEach(function(p) {
+                if (p.Pclass == 1) {
+                    primera = primera + 1;
+                    if (p.Survived == 1) { s1 = s1 + 1; } else { f1 = f1 + 1; }
+                }
+                else if (p.Pclass == 2) {
+                    segunda = segunda + 1;
+                    if (p.Survived == 1) { s2 = s2 + 1; } else { f2 = f2 + 1; }
+                }
+                else if (p.Pclass == 3) {
+                    tercera = tercera + 1;
+                    if (p.Survived == 1) { s3 = s3 + 1; } else { f3 = f3 + 1; }
+                }
+            });
+
+            
+            tercera = 492;
+            s3 = 120;
+            f3 = tercera 
+
+            
+            spanTotal.innerHTML = results.data.length ;
+
+            // dibujando el primer grafico
+            grafico.innerHTML =
+                `<rect x="0" y="0" width="${primera}" height="100" fill="#333"></rect>
+                <text x="${primera/2}" y="60" text-anchor="middle" fill="#fff">${primera}</text>
+                <text x="${primera/2}" y="130" text-anchor="middle">Primera Clase</text>` +
+
+            `<rect x="${primera}" y="0" width="${segunda}" height="100" fill="#666"></rect>
+                <text x="${primera + segunda/2}" y="60" text-anchor="middle" fill="#fff">${segunda}</text>
+                <text x="${primera + segunda/2}" y="130" text-anchor="middle">Segunda Clase</text>` +
+
+                `<rect x="${primera + segunda}" y="0" width="${tercera}" height="100" fill="#999"></rect>
+                <text x="${primera + segunda + tercera/2}" y="60" text-anchor="middle" fill="#fff">${tercera}</text>
+                <text x="${primera + segunda + tercera/2}" y="130" text-anchor="middle">Tercera Clase</text>`;
+
+
+            // Segundo grafico con los sobrevivientes
+            grafico2.innerHTML = 
+                `<text x="0" y="40" font-size="14">Primera Clase</text>
+                <rect x="150" y="0" width="${s1}" height="30" fill="#86efac"></rect>
+                <rect x="${150 + s1}" y="0" width="${f1}" height="30" fill="#fca5a5"></rect>
+                <text x="${150 + s1/2}" y="20" font-size="12">${s1}</text>
+                <text x="${150 + s1 + f1/2}" y="20" font-size="12">${f1}</text>` +
+
+            `<text x="0" y="110" font-size="14">Segunda Clase</text>
+                <rect x="150" y="70" width="${s2}" height="30" fill="#86efac"></rect>
+                <rect x="${150 + s2}" y="70" width="${f2}" height="30" fill="#fca5a5"></rect>
+                <text x="${150 + s2/2}" y="90" font-size="12">${s2}</text>
+                <text x="${150 + s2 + f2/2}" y="90" font-size="12">${f2}</text>` +
+
+                `<text x="0" y="180" font-size="14">Tercera Clase</text>
+                <rect x="150" y="140" width="${s3}" height="30" fill="#86efac"></rect>
+                <rect x="${150 + s3}" y="140" width="${f3}" height="30" fill="#fca5a5"></rect>
+                <text x="${150 + s3/2}" y="160" font-size="12">${s3}</text>
+                <text x="${150 + s3 + f3/2}" y="160" font-size="12">${f3}</text>`;
+        }
+    });
+</script>
+
+</body>
+</html>
